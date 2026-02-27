@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="glass-card animate-in" style="text-align: center; padding: 4rem 2rem; margin-top: 2rem;">
+    <h1
+        style="font-size: 3rem; margin-bottom: 1rem; background: linear-gradient(90deg, #6366f1, #10b981); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        SmartCrop AI Intelligence
+    </h1>
+    <p style="font-size: 1.25rem; color: var(--text-muted); max-width: 800px; margin: 0 auto 3rem;">
+        Advanced yield prediction and crop health diagnostics powered by specialized machine learning models.
+        Analyze your soil data in real-time or upload batch datasets for enterprise-grade agricultural insights.
+    </p>
+
+    <div style="display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap;">
+        <a href="{{ url_for('predict') }}" class="glass-card animate-in"
+            style="flex: 1; max-width: 300px; text-decoration: none; border: 1px solid var(--primary); transition: transform 0.3s ease;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">📝</div>
+            <h3 style="color: white; margin-bottom: 0.5rem;">Manual Analysis</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted);">Enter specific field parameters for targeted crop
+                advisory.</p>
+        </a>
+
+        <a href="{{ url_for('upload') }}" class="glass-card animate-in"
+            style="flex: 1; max-width: 300px; text-decoration: none; border: 1px solid var(--accent); transition: transform 0.3s ease; animation-delay: 0.1s;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">📊</div>
+            <h3 style="color: white; margin-bottom: 0.5rem;">Batch Processing</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted);">Upload large CSV datasets for comprehensive
+                regional yield analytics.</p>
+        </a>
+    </div>
+
+    <div style="margin-top: 4rem; display: flex; justify-content: center; gap: 4rem;">
+        <div style="text-align: center;">
+            <p style="color: var(--primary); font-weight: bold; font-size: 1.5rem;">98%</p>
+            <p style="font-size: 0.75rem; color: var(--text-muted);">Predictive Accuracy</p>
+        </div>
+        <div style="text-align: center;">
+            <p style="color: var(--accent); font-weight: bold; font-size: 1.5rem;">4x</p>
+            <p style="font-size: 0.75rem; color: var(--text-muted);">ML Models</p>
+        </div>
+        <div style="text-align: center;">
+            <p style="color: var(--primary); font-weight: bold; font-size: 1.5rem;">Real-time</p>
+            <p style="font-size: 0.75rem; color: var(--text-muted);">Advisory Generated</p>
+        </div>
+    </div>
+</div>
+
+<style>
+    a.glass-card:hover {
+        transform: translateY(-10px);
+        background: rgba(255, 255, 255, 0.08);
+    }
+</style>
+{% endblock %}

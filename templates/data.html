@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Management | Smart Crop AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+            <h2>📁 Data Management</h2>
+            <p>Manage the underlying dataset used for training and predictions. You can either regenerate the synthetic
+                environment or upload a manual dataset.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div
+                style="padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; background: {{ 'hsla(142, 70%, 45%, 0.2)' if category == 'success' else 'hsla(0, 70%, 45%, 0.2)' }}; color: {{ '#4ade80' if category == 'success' else '#f87171' }}; border: 1px solid {{ 'var(--primary)' if category == 'success' else '#f87171' }};">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <div class="results-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 2rem;">
+                <div class="result-card">
+                    <span class="result-label">Status</span>
+                    <span class="result-value"
+                        style="font-size: 1.2rem; color: {{ 'var(--accent-green)' if dataset_exists else '#f87171' }}">
+                        {{ 'Dataset Found' if dataset_exists else 'Missing Dataset' }}
+                    </span>
+                </div>
+                <div class="result-card">
+                    <form method="POST" style="margin-top: 0.5rem;">
+                        <button type="submit" name="generate" class="btn"
+                            style="padding: 0.5rem 1rem; font-size: 0.9rem;">Regenerate Synthetic Data</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="productivity-cluster" style="margin-bottom: 2rem;">
+                <h4 style="color: var(--text-white); margin-bottom: 1rem;">Upload CSV Dataset</h4>
+                <form method="POST" enctype="multipart/form-data">
+                    <input type="file" name="file" accept=".csv"
+                        style="margin-bottom: 1rem; display: block; width: 100%;">
+                    <button type="submit" name="upload" class="btn" style="width: 100%;">Upload & Replace
+                        Dataset</button>
+                </form>
+            </div>
+
+            {% if df_head %}
+            <h4 style="color: var(--text-white); margin-bottom: 1rem;">Dataset Preview (First 10 Rows)</h4>
+            <div
+                style="overflow-x: auto; background: hsla(0, 0%, 100%, 0.02); border-radius: 12px; border: 1px solid var(--glass-border);">
+                <table
+                    style="width: 100%; border-collapse: collapse; font-size: 0.8rem; color: var(--text-muted); text-align: left;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--glass-border);">
+                            {% for key in df_head[0].keys() %}
+                            <th style="padding: 0.75rem;">{{ key }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in df_head %}
+                        <tr style="border-bottom: 1px solid hsla(0, 0%, 100%, 0.05);">
+                            {% for value in row.values() %}
+                            <td style="padding: 0.75rem;">{{ value }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            <div style="text-align: center; margin-top: 2.5rem;">
+                <a href="/" class="btn"
+                    style="background: transparent; border: 1px solid var(--primary); color: var(--primary); box-shadow: none;">Back
+                    to Home</a>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

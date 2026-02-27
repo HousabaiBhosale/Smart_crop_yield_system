@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Performance | Smart Crop AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+            <h2>📈 Model Performance</h2>
+            <p>Review the accuracy and reliability metrics of the AI models powering this application.</p>
+
+            <div class="results-grid">
+                <div class="result-card">
+                    <span class="result-label">Yield Prediction (LR)</span>
+                    <span class="result-value">{{ metrics.linear_regression.r2_score }} <small
+                            style="font-size: 0.9rem;">R² Score</small></span>
+                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">MSE: {{
+                        metrics.linear_regression.mse }}</div>
+                </div>
+
+                <div class="result-card">
+                    <span class="result-label">Crop Health (LogR)</span>
+                    <span class="result-value" style="color: #4ade80;">{{ (metrics.logistic_regression.accuracy *
+                        100)|round(2) }}%</span>
+                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">Accuracy Score</div>
+                </div>
+
+                <div class="result-card">
+                    <span class="result-label">Suitability (KNN)</span>
+                    <span class="result-value" style="color: var(--accent-blue);">{{ (metrics.knn.accuracy *
+                        100)|round(2) }}%</span>
+                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">k = {{
+                        metrics.knn.best_params.n_neighbors }}</div>
+                </div>
+            </div>
+
+            <div class="productivity-cluster" style="margin-top: 2rem;">
+                <span class="result-label">Clustering Quality (K-Means)</span>
+                <div style="font-size: 1.5rem; font-weight: 700; color: var(--text-white); margin-top: 0.5rem;">
+                    Silhouette Score: {{ metrics.kmeans.silhouette_score }}
+                </div>
+                <p style="margin: 0.5rem 0 0 0; font-size: 0.9rem;">A score closer to 1 indicates well-defined clusters.
+                </p>
+            </div>
+
+            <div style="text-align: center; margin-top: 2.5rem;">
+                <a href="/" class="btn">Back to Home</a>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

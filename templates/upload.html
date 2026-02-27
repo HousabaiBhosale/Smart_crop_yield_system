@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="glass-card animate-in" style="max-width: 600px; margin: 2rem auto; padding: 3rem;">
+    <h1 style="text-align: center; margin-bottom: 2rem;">Batch Prediction</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} animate-in"
+        style="margin-bottom: 2rem; padding: 1rem; border-radius: 8px; border-left: 5px solid {{ 'var(--danger)' if category == 'danger' else 'var(--primary)' }}; background: rgba(255,255,255,0.05);">
+        {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <p style="color: var(--text-muted); text-align: center; margin-bottom: 2rem;">
+        Upload a CSV file containing crop parameters for high-speed batch processing.
+        Results will be automatically aggregated in your dashboard.
+    </p>
+
+    <form id="uploadForm" action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data"
+        onsubmit="showLoading()">
+        <div style="border: 2px dashed var(--glass-border); padding: 3rem; text-align: center; border-radius: 12px; margin-bottom: 2rem; cursor: pointer;"
+            onclick="document.getElementById('fileInput').click()">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">📁</div>
+            <p id="fileName" style="font-weight: 600; color: white;">Click to browse or drag & drop CSV</p>
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">Mandatory: Soil_Type,
+                Rainfall_mm, Temperature_C, etc.</p>
+            <input type="file" id="fileInput" name="file" accept=".csv" style="display: none;"
+                onchange="updateFileName(this)">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-weight: bold;">
+            Start Intelligence Processing
+        </button>
+    </form>
+</div>
+{% endblock %}

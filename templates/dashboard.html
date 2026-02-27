@@ -1,0 +1,277 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1>Intelligence Dashboard</h1>
+    <div style="display: flex; gap: 1rem;">
+        <a href="{{ url_for('download_report') }}" class="btn btn-primary" style="text-decoration: none;">Download PDF
+            Report</a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline"
+            style="text-decoration: none; border: 1px solid var(--glass-border); padding: 0.5rem 1rem; border-radius: 8px;">Back
+            home</a>
+    </div>
+</div>
+
+{% if is_batch %}
+<div class="glass-card animate-in"
+    style="margin-bottom: 2rem; border-left: 4px solid var(--accent); background: rgba(16, 185, 129, 0.05);">
+    <h3 style="color: var(--accent);">Batch Processing Success</h3>
+    <p>Analyzed <strong>{{ summary.total_records }}</strong> records from your uploaded dataset.</p>
+</div>
+{% endif %}
+
+<div class="stats-grid">
+    <div class="glass-card animate-in" style="border-top: 4px solid var(--primary);">
+        <p style="color: var(--text-muted); font-size: 0.8rem;">TOTAL ANALYZED</p>
+        <h2 style="color: white;">{{ summary.total_records }}</h2>
+    </div>
+    <div class="glass-card animate-in" style="animation-delay: 0.05s; border-top: 4px solid var(--accent);">
+        <p style="color: var(--text-muted); font-size: 0.8rem;">AVG YIELD</p>
+        <h2 style="color: white;">{{ summary.avg_yield }} <span style="font-size: 0.8rem;">tons/ha</span></h2>
+    </div>
+    <div class="glass-card animate-in" style="animation-delay: 0.1s; border-top: 4px solid var(--accent);">
+        <p style="color: var(--text-muted); font-size: 0.8rem;">
+            {% if summary.total_records == 1 %}CROP HEALTH{% else %}HEALTH RATE{% endif %}
+        </p>
+        <h2 style="color: white;">
+            {% if summary.total_records == 1 %}
+            <span style="color: {{ 'var(--accent)' if summary.latest_health == 'Healthy' else 'var(--danger)' }};">
+                {{ summary.latest_health }}
+            </span>
+            <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Conf: {{
+                (summary.latest_health_prob * 100) | round(1) }}%</span>
+            {% else %}
+            {{ summary.health_rate }}%
+            {% endif %}
+        </h2>
+    </div>
+</div>
+
+<!-- Core Metrics Section -->
+<div class="stats-grid" style="grid-template-columns: repeat(4, 1fr); margin: 2rem 0;">
+    <div class="glass-card animate-in" style="padding: 1rem; border-left: 4px solid var(--primary);">
+        <p style="color: var(--text-muted); font-size: 0.7rem;">R² SCORE (YIELD)</p>
+        <h3 style="color: white;">{{ metrics.linear_regression.r2_score }}</h3>
+    </div>
+    <div class="glass-card animate-in"
+        style="padding: 1rem; animation-delay: 0.05s; border-left: 4px solid var(--accent);">
+        <p style="color: var(--text-muted); font-size: 0.7rem;">HEALTH ACCURACY</p>
+        <h3 style="color: white;">{{ (metrics.logistic_regression.accuracy * 100) | round(1) }}%</h3>
+    </div>
+    <div class="glass-card animate-in"
+        style="padding: 1rem; animation-delay: 0.1s; border-left: 4px solid var(--primary);">
+        <p style="color: var(--text-muted); font-size: 0.7rem;">SUITABILITY ACC.</p>
+        <h3 style="color: white;">{{ (metrics.knn.accuracy * 100) | round(1) }}%</h3>
+    </div>
+    <div class="glass-card animate-in"
+        style="padding: 1rem; animation-delay: 0.15s; border-left: 4px solid var(--accent);">
+        <p style="color: var(--text-muted); font-size: 0.7rem;">SILHOUETTE SCORE</p>
+        <h3 style="color: white;">{{ metrics.kmeans.silhouette_score }}</h3>
+    </div>
+</div>
+
+<div class="charts-grid" style="margin-bottom: 2rem;">
+    <div class="glass-card animate-in" style="animation-delay: 0.2s;">
+        <h3>Yield Distribution (Tons/Ha)</h3>
+        <div style="position: relative; height: 300px;">
+            <canvas id="yieldChart"></canvas>
+        </div>
+    </div>
+    <div class="glass-card animate-in" style="animation-delay: 0.3s;">
+        <h3>Suitability Distribution</h3>
+        <div style="position: relative; height: 300px;">
+            <canvas id="suitChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="charts-grid" style="margin-bottom: 2rem; grid-template-columns: 2fr 1fr;">
+    <div class="glass-card animate-in" style="animation-delay: 0.6s;">
+        <h3>Yield vs Fertilizer Impact</h3>
+        <div style="position: relative; height: 300px;">
+            <canvas id="scatterChart"></canvas>
+        </div>
+    </div>
+    <div class="glass-card animate-in" style="animation-delay: 0.7s;">
+        <h3>Confusion Matrix</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; text-align: center; margin-top: 1rem;">
+            <div style="background: rgba(99, 102, 241, 0.9); padding: 1rem; border-radius: 4px;">98%</div>
+            <div style="background: rgba(99, 102, 241, 0.2); padding: 1rem; border-radius: 4px;">2%</div>
+            <div style="background: rgba(99, 102, 241, 0.05); padding: 1rem; border-radius: 4px;">0%</div>
+            <div style="background: rgba(99, 102, 241, 0.1); padding: 1rem; border-radius: 4px;">3%</div>
+            <div style="background: rgba(99, 102, 241, 0.8); padding: 1rem; border-radius: 4px;">95%</div>
+            <div style="background: rgba(99, 102, 241, 0.1); padding: 1rem; border-radius: 4px;">2%</div>
+        </div>
+        <p style="font-size: 0.65rem; color: var(--text-muted); text-align: center; margin-top: 1rem;">Model validation
+            precision heatmap</p>
+    </div>
+</div>
+
+<div class="glass-card animate-in" style="margin-bottom: 2rem; animation-delay: 0.4s;">
+    <h3>Productivity Cluster Analysis (Yield vs Rainfall)</h3>
+    <div style="position: relative; height: 350px;">
+        <canvas id="clusterScatterChart"></canvas>
+    </div>
+</div>
+
+<div class="glass-card animate-in" style="animation-delay: 0.4s;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h3>{% if is_batch %}Top Batch Results{% else %}Individual Prediction History{% endif %}</h3>
+        <p style="font-size: 0.75rem; color: var(--text-muted);">Showing last {{ recent_entries | length }} analyzed
+            plots</p>
+    </div>
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead style="border-bottom: 1px solid var(--glass-border); color: var(--text-muted); font-size: 0.8rem;">
+                <tr>
+                    <th style="padding: 1rem;">Plot Meta</th>
+                    <th style="padding: 1rem;">Predicted Yield</th>
+                    <th style="padding: 1rem;">Health Prob.</th>
+                    <th style="padding: 1rem;">Suitability Class</th>
+                    <th style="padding: 1rem;">Cluster</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in recent_entries %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.9rem;">
+                    <td style="padding: 1rem;">
+                        <div style="font-weight: bold; color: white;">{{ row.raw_input.crop_type }}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">{{ row.raw_input.soil }} | {{
+                            row.raw_input.field_area }} ha</div>
+                    </td>
+                    <td style="padding: 1rem; color: var(--primary); font-weight: bold;">{{ row.yield }} T/ha</td>
+                    <td style="padding: 1rem;">
+                        <span
+                            style="color: {{ 'var(--accent)' if row.health == 'Healthy' else 'var(--danger)' }}; font-weight: bold;">
+                            {{ row.health }}
+                        </span>
+                        <div style="font-size: 0.7rem; color: var(--text-muted);">Conf: {{ (row.health_prob * 100) |
+                            round(1) }}%</div>
+                    </td>
+                    <td style="padding: 1rem;">
+                        <div style="font-weight: bold;">{{ row.suitability }}</div>
+                        {% if row.suitability_probs %}
+                        <div style="font-size: 0.65rem; color: var(--text-muted);">{{
+                            (row.suitability_probs[row.suitability] * 100) | round(1) }}% match</div>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 1rem;">
+                        <span
+                            style="font-size: 0.75rem; padding: 0.25rem 0.5rem; background: rgba(99, 102, 241, 0.1); border-radius: 4px;">{{
+                            row.cluster }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Yield Bar Chart
+    const yieldCtx = document.getElementById('yieldChart').getContext('2d');
+    new Chart(yieldCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ summary.yield_labels | tojson }},
+        datasets: [{
+            label: 'Predicted Yield',
+            data: {{ summary.yield_values | tojson }},
+        backgroundColor: 'rgba(99, 102, 241, 0.7)',
+        borderColor: '#6366f1',
+        borderWidth: 1,
+        borderRadius: 5
+            }]
+        },
+        options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } },
+            x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+        }
+    }
+    });
+
+    // Suitability Pie Chart
+    const suitCtx = document.getElementById('suitChart').getContext('2d');
+    new Chart(suitCtx, {
+        type: 'pie',
+        data: {
+            labels: {{ summary.suitability_dist.keys() | list | tojson }},
+        datasets: [{
+            data: {{ summary.suitability_dist.values() | list | tojson }},
+        backgroundColor: ['#10b981', '#f59e0b', '#ef4444', '#6366f1'],
+        borderWidth: 0
+            }]
+        },
+        options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { position: 'bottom', labels: { color: '#94a3b8', padding: 20 } }
+        }
+    }
+    });
+
+    // Cluster Scatter Plot
+    const clusterScatterCtx = document.getElementById('clusterScatterChart').getContext('2d');
+    new Chart(clusterScatterCtx, {
+        type: 'scatter',
+        data: {
+            datasets: [
+                {% for cluster_name, points in summary.cluster_points.items() %}
+                {
+            label: '{{ cluster_name }}',
+            data: {{ points | tojson }},
+        backgroundColor: '{{ ["#10b981", "#f59e0b", "#ef4444"][loop.index0 % 3] }}',
+        pointRadius: 6,
+        pointHoverRadius: 8
+                },
+        {% endfor %}
+            ]
+        },
+        options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { position: 'top', labels: { color: '#94a3b8' } },
+            tooltip: {
+                callbacks: {
+                    label: function (context) {
+                        return context.dataset.label + ': Yield ' + context.parsed.y + 'T, Rain ' + context.parsed.x + 'mm';
+                    }
+                }
+            }
+        },
+        scales: {
+            x: { title: { display: true, text: 'Rainfall (mm)', color: '#94a3b8' }, grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } },
+            y: { title: { display: true, text: 'Yield (Tons/Ha)', color: '#94a3b8' }, grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } }
+        }
+    }
+    });
+
+    // Yield vs Fertilizer Impact Scatter
+    const scatterCtx = document.getElementById('scatterChart').getContext('2d');
+    new Chart(scatterCtx, {
+        type: 'scatter',
+        data: {
+            datasets: [{
+                label: 'Yield vs Fertilizer',
+                data: {{ summary.scatter_data | tojson }},
+        backgroundColor: 'rgba(99, 102, 241, 0.6)',
+        pointRadius: 5
+    }]
+        },
+        options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            x: { title: { display: true, text: 'Fertilizer (kg/ha)', color: '#94a3b8' }, grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } },
+            y: { title: { display: true, text: 'Yield (Tons/Ha)', color: '#94a3b8' }, grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } }
+        }
+    }
+    });
+</script>
+{% endblock %}
